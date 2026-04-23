@@ -1,4 +1,7 @@
-const { getAllBiens, getBienById, createBien, updateBien, deleteBien } = require('../models/bienModel');
+const { 
+  getAllBiens, getBienById, createBien, updateBien, deleteBien,
+  getStatsPrixParVille, getStatsParType, getBiensRecents, searchBiens
+} = require('../models/bienModel');
 
 const getBiens = async (req, res) => {
   try {
@@ -36,4 +39,35 @@ const removeBien = async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 };
 
-module.exports = { getBiens, getBien, postBien, putBien, removeBien };
+// STATS
+const statsPrixVille = async (req, res) => {
+  try {
+    const stats = await getStatsPrixParVille();
+    res.json(stats);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+};
+
+const statsParType = async (req, res) => {
+  try {
+    const stats = await getStatsParType();
+    res.json(stats);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+};
+
+const biensRecents = async (req, res) => {
+  try {
+    const biens = await getBiensRecents();
+    res.json(biens);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+};
+
+const search = async (req, res) => {
+  try {
+    const { q } = req.query;
+    if (!q) return res.status(400).json({ error: 'Paramètre q requis' });
+    const biens = await searchBiens(q);
+    res.json(biens);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+};
+
+module.exports = { getBiens, getBien, postBien, putBien, removeBien, statsPrixVille, statsParType, biensRecents, search };
